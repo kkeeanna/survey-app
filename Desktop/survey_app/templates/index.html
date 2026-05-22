@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>石头扫地机器人用户调研</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            padding: 0 0 40px;
+        }
+        .top-bar {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: #fff;
+            padding: 28px 20px 20px;
+            text-align: center;
+        }
+        .top-bar h1 { font-size: 20px; font-weight: 600; }
+        .top-bar p { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+        .progress-wrap {
+            background: rgba(255,255,255,0.2);
+            height: 6px;
+            border-radius: 3px;
+            margin: 16px auto 0;
+            max-width: 400px;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #fff;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .container { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px 20px;
+            margin-top: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .q-num {
+            display: inline-block;
+            background: #1a73e8;
+            color: #fff;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 26px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        .q-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+        .q-sub {
+            margin: 12px 0 0 20px;
+            padding: 14px 16px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 3px solid #1a73e8;
+            display: none;
+        }
+        .q-sub.show { display: block; }
+        .q-sub .q-title { font-size: 14px; font-weight: 400; }
+        .options { display: flex; flex-direction: column; gap: 8px; }
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1.5px solid #e0e4ea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .option-item:hover { border-color: #1a73e8; background: #f0f6ff; }
+        .option-item input { display: none; }
+        .option-item .radio-circle {
+            width: 18px; height: 18px;
+            border: 2px solid #c0c4cc;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .option-item .check-box {
+            width: 18px; height: 18px;
+            border: 2px solid #c0c4cc;
+            border-radius: 4px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 11px;
+            color: #fff;
+        }
+        .option-item.selected { border-color: #1a73e8; background: #f0f6ff; }
+        .option-item.selected .radio-circle { border-color: #1a73e8; }
+        .option-item.selected .radio-circle::after {
+            content: ''; width: 10px; height: 10px;
+            background: #1a73e8; border-radius: 50%;
+        }
+        .option-item.selected .check-box { background: #1a73e8; border-color: #1a73e8; }
+
+        /* NPS */
+        .nps-wrap { margin-top: 8px; }
+        .nps-row {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .nps-btn {
+            width: 44px; height: 44px;
+            border: 2px solid #e0e4ea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nps-btn:hover { transform: scale(1.08); }
+        .nps-btn.selected { border-width: 2px; color: #fff; }
+        .nps-btn[data-v="0"].selected,
+        .nps-btn[data-v="1"].selected,
+        .nps-btn[data-v="2"].selected,
+        .nps-btn[data-v="3"].selected,
+        .nps-btn[data-v="4"].selected,
+        .nps-btn[data-v="5"].selected,
+        .nps-btn[data-v="6"].selected { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+        .nps-btn[data-v="7"].selected,
+        .nps-btn[data-v="8"].selected { background: #f39c12; border-color: #f39c12; color: #fff; }
+        .nps-btn[data-v="9"].selected,
+        .nps-btn[data-v="10"].selected { background: #27ae60; border-color: #27ae60; color: #fff; }
+        .nps-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #999;
+            padding: 4px 2px 0;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e0e4ea;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .text-input:focus { border-color: #1a73e8; outline: none; }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto 10px;
+            padding: 14px;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { background: #1557b0; }
+        .btn-submit:disabled { background: #a0c4f1; cursor: not-allowed; }
+
+        .success-msg {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: #fff;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+        .success-msg .icon { font-size: 48px; color: #27ae60; }
+        .success-msg h2 { margin: 12px 0 6px; font-size: 20px; }
+        .success-msg p { color: #666; font-size: 14px; }
+
+        .hint { font-size: 12px; color: #999; margin-top: 6px; }
+        .error-hint { font-size: 12px; color: #e74c3c; margin-top: 4px; display: none; }
+
+        @media (max-width: 480px) {
+            .card { padding: 16px; }
+            .nps-btn { width: 36px; height: 36px; font-size: 12px; }
+            .top-bar h1 { font-size: 17px; }
+            .q-title { font-size: 14px; }
+            .option-item { padding: 8px 12px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <h1>石头扫地机器人用户调研</h1>
+    <p>感谢您填写本问卷，预计需要 2 分钟</p>
+    <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+</div>
+
+<div class="container">
+    <form id="surveyForm" onsubmit="return submitForm(event)">
+
+        <!-- ====== Q1 使用时长 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">1</span>您购买本品牌扫地机器人使用时长为？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q1" value="90天以内" onchange="selectRadio(this)"><span class="radio-circle"></span>90 天以内</label>
+                <label class="option-item"><input type="radio" name="q1" value="90天—1年" onchange="selectRadio(this)"><span class="radio-circle"></span>90 天 — 1 年</label>
+                <label class="option-item"><input type="radio" name="q1" value="1年以上" onchange="selectRadio(this)"><span class="radio-circle"></span>1 年以上</label>
+            </div>
+        </div>
+
+        <!-- ====== Q2 居住面积 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">2</span>您家庭日常居住总面积大约是？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q2" value="60㎡及以下" onchange="selectRadio(this)"><span class="radio-circle"></span>60㎡及以下</label>
+                <label class="option-item"><input type="radio" name="q2" value="60-90㎡" onchange="selectRadio(this)"><span class="radio-circle"></span>60-90㎡</label>
+                <label class="option-item"><input type="radio" name="q2" value="90-120㎡" onchange="selectRadio(this)"><span class="radio-circle"></span>90-120㎡</label>
+                <label class="option-item"><input type="radio" name="q2" value="120㎡以上" onchange="selectRadio(this)"><span class="radio-circle"></span>120㎡以上</label>
+            </div>
+        </div>
+
+        <!-- ====== Q3 宠物 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">3</span>您家中是否饲养宠物？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q3" value="饲养猫咪" onchange="selectRadio(this)"><span class="radio-circle"></span>饲养猫咪</label>
+                <label class="option-item"><input type="radio" name="q3" value="饲养狗狗" onchange="selectRadio(this)"><span class="radio-circle"></span>饲养狗狗</label>
+                <label class="option-item"><input type="radio" name="q3" value="无宠物" onchange="selectRadio(this)"><span class="radio-circle"></span>无宠物</label>
+            </div>
+        </div>
+
+        <!-- ====== Q4 住房类型 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">4</span>您日常居住住房类型？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q4" value="租房/小户型公寓" onchange="selectRadio(this)"><span class="radio-circle"></span>租房 / 小户型公寓</label>
+                <label class="option-item"><input type="radio" name="q4" value="自有电梯住宅" onchange="selectRadio(this)"><span class="radio-circle"></span>自有电梯住宅</label>
+                <label class="option-item"><input type="radio" name="q4" value="楼梯房/独栋别墅" onchange="selectRadio(this)"><span class="radio-circle"></span>楼梯房 / 独栋别墅</label>
+            </div>
+            <div class="q-sub" id="q4_1_sub">
+                <div class="q-title">您是否在多种不同户型环境下使用过该扫地机器人？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="q4_1" value="是" onchange="selectRadio(this)"><span class="radio-circle"></span>是</label>
+                    <label class="option-item"><input type="radio" name="q4_1" value="否" onchange="selectRadio(this)"><span class="radio-circle"></span>否</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Q5 使用频率 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">5</span>您平时每周使用扫地机器人频率为？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q5" value="每周1次及以下" onchange="selectRadio(this)"><span class="radio-circle"></span>每周 1 次及以下</label>
+                <label class="option-item"><input type="radio" name="q5" value="每周2-3次" onchange="selectRadio(this)"><span class="radio-circle"></span>每周 2-3 次</label>
+                <label class="option-item"><input type="radio" name="q5" value="每周4-6次" onchange="selectRadio(this)"><span class="radio-circle"></span>每周 4-6 次</label>
+                <label class="option-item"><input type="radio" name="q5" value="每天正常使用" onchange="selectRadio(this)"><span class="radio-circle"></span>每天正常使用</label>
+            </div>
+        </div>
+
+        <!-- ====== Q6 成交价格 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">6</span>您购买扫地机器人实际实付价格区间？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q6" value="2000元以内" onchange="selectRadio(this)"><span class="radio-circle"></span>2000 元以内</label>
+                <label class="option-item"><input type="radio" name="q6" value="2000-2999元" onchange="selectRadio(this)"><span class="radio-circle"></span>2000-2999 元</label>
+                <label class="option-item"><input type="radio" name="q6" value="3000-3999元" onchange="selectRadio(this)"><span class="radio-circle"></span>3000-3999 元</label>
+                <label class="option-item"><input type="radio" name="q6" value="4000元及以上" onchange="selectRadio(this)"><span class="radio-circle"></span>4000 元及以上</label>
+            </div>
+        </div>
+
+        <!-- ====== Q7 定价评价 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">7</span>购机时您对该产品定价整体评价？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q7" value="价格偏高，勉强入手" onchange="selectRadio(this)"><span class="radio-circle"></span>价格偏高，勉强入手</label>
+                <label class="option-item"><input type="radio" name="q7" value="价格适中，符合心理预期" onchange="selectRadio(this)"><span class="radio-circle"></span>价格适中，符合心理预期</label>
+                <label class="option-item"><input type="radio" name="q7" value="性价比高，购买很划算" onchange="selectRadio(this)"><span class="radio-circle"></span>性价比高，购买很划算</label>
+            </div>
+        </div>
+
+        <!-- ====== Q8 换新预算 + Q8-1, Q8-2 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">8</span>更换新机情况下，您心理可接受购机预算区间？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q8" value="2500元以内" onchange="selectRadio(this);toggleQ8Subs()"><span class="radio-circle"></span>2500 元以内</label>
+                <label class="option-item"><input type="radio" name="q8" value="2500-3500元" onchange="selectRadio(this);toggleQ8Subs()"><span class="radio-circle"></span>2500-3500 元</label>
+                <label class="option-item"><input type="radio" name="q8" value="3500-4500元" onchange="selectRadio(this);toggleQ8Subs()"><span class="radio-circle"></span>3500-4500 元</label>
+                <label class="option-item"><input type="radio" name="q8" value="4500元以上" onchange="selectRadio(this);toggleQ8Subs()"><span class="radio-circle"></span>4500 元以上</label>
+            </div>
+
+            <div class="q-sub" id="q8_1_sub">
+                <div class="q-title">若新机增加您心仪功能，您最多能接受价格上浮多少？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="q8_1" value="完全不能接受涨价" onchange="selectRadio(this)"><span class="radio-circle"></span>完全不能接受涨价</label>
+                    <label class="option-item"><input type="radio" name="q8_1" value="上浮100-300元" onchange="selectRadio(this)"><span class="radio-circle"></span>上浮 100-300 元</label>
+                    <label class="option-item"><input type="radio" name="q8_1" value="上浮300-500元" onchange="selectRadio(this)"><span class="radio-circle"></span>上浮 300-500 元</label>
+                    <label class="option-item"><input type="radio" name="q8_1" value="上浮500元以上" onchange="selectRadio(this)"><span class="radio-circle"></span>上浮 500 元以上</label>
+                </div>
+            </div>
+
+            <div class="q-sub" id="q8_2_sub">
+                <div class="q-title">若现有机型降价至 2999 元，精简部分非核心功能，您是否愿意购买？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="q8_2" value="愿意" onchange="selectRadio(this)"><span class="radio-circle"></span>愿意</label>
+                    <label class="option-item"><input type="radio" name="q8_2" value="不愿意" onchange="selectRadio(this)"><span class="radio-circle"></span>不愿意</label>
+                    <label class="option-item"><input type="radio" name="q8_2" value="视精简功能而定" onchange="selectRadio(this)"><span class="radio-circle"></span>视精简功能而定</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Q9 决胜功能(多选) ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">9</span>选购产品时，您优先考虑的决定性功能？<span style="font-weight:400;font-size:12px;color:#999;margin-left:6px;">（最多选 3 项）</span></div>
+            <div class="options" id="q9_options">
+                <label class="option-item"><input type="checkbox" name="q9" value="智能避障防碰撞" onchange="selectCheckbox(this,3)"><span class="check-box">✓</span>智能避障防碰撞</label>
+                <label class="option-item"><input type="checkbox" name="q9" value="拖布自清洁+自动烘干" onchange="selectCheckbox(this,3)"><span class="check-box">✓</span>拖布自清洁 + 自动烘干</label>
+                <label class="option-item"><input type="checkbox" name="q9" value="大吸力+毛发防缠绕" onchange="selectCheckbox(this,3)"><span class="check-box">✓</span>大吸力 + 毛发防缠绕</label>
+                <label class="option-item"><input type="checkbox" name="q9" value="机器运行噪音大小" onchange="selectCheckbox(this,3)"><span class="check-box">✓</span>机器运行噪音大小</label>
+                <label class="option-item"><input type="checkbox" name="q9" value="基站占地面积大小" onchange="selectCheckbox(this,3)"><span class="check-box">✓</span>基站占地面积大小</label>
+                <label class="option-item"><input type="checkbox" name="q9" value="品牌口碑与知名度" onchange="selectCheckbox(this,3)"><span class="check-box">✓</span>品牌口碑与知名度</label>
+            </div>
+            <div class="hint" id="q9_hint"></div>
+        </div>
+
+        <!-- ====== Q10 最满意功能 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">10</span>使用过程中您最满意的一项产品功能？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q10" value="精准智能避障" onchange="selectRadio(this)"><span class="radio-circle"></span>精准智能避障</label>
+                <label class="option-item"><input type="radio" name="q10" value="全屋扫拖清洁效果" onchange="selectRadio(this)"><span class="radio-circle"></span>全屋扫拖清洁效果</label>
+                <label class="option-item"><input type="radio" name="q10" value="自动集尘+基站自清洁" onchange="selectRadio(this)"><span class="radio-circle"></span>自动集尘 + 基站自清洁</label>
+                <label class="option-item"><input type="radio" name="q10" value="手机APP智能操控" onchange="selectRadio(this)"><span class="radio-circle"></span>手机 APP 智能操控</label>
+                <label class="option-item"><input type="radio" name="q10_other_radio" value="其他" onchange="selectRadio(this);document.getElementById('q10_other_input').focus()"><span class="radio-circle"></span>其他</label>
+            </div>
+        </div>
+
+        <!-- ====== Q11 核心痛点(多选) ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">11</span>使用中最不满意、最急需优化的问题？<span style="font-weight:400;font-size:12px;color:#999;margin-left:6px;">（可多选）</span></div>
+            <div class="options">
+                <label class="option-item"><input type="checkbox" name="q11" value="低矮家具底部无法清扫到位" onchange="selectCheckbox(this)"><span class="check-box">✓</span>低矮家具底部无法清扫到位</label>
+                <label class="option-item"><input type="checkbox" name="q11" value="墙角、踢脚线缝隙清理不干净" onchange="selectCheckbox(this)"><span class="check-box">✓</span>墙角、踢脚线缝隙清理不干净</label>
+                <label class="option-item"><input type="checkbox" name="q11" value="地毯、门槛处容易卡顿被困" onchange="selectCheckbox(this)"><span class="check-box">✓</span>地毯、门槛处容易卡顿被困</label>
+                <label class="option-item"><input type="checkbox" name="q11" value="日常电线、杂物导致机器卡停" onchange="selectCheckbox(this)"><span class="check-box">✓</span>日常电线、杂物导致机器卡停</label>
+                <label class="option-item"><input type="checkbox" name="q11" value="基站内部难打理、容易产生异味" onchange="selectCheckbox(this)"><span class="check-box">✓</span>基站内部难打理、容易产生异味</label>
+                <label class="option-item"><input type="checkbox" name="q11" value="工作运行噪音偏大" onchange="selectCheckbox(this)"><span class="check-box">✓</span>工作运行噪音偏大</label>
+                <label class="option-item"><input type="checkbox" name="q11" value="大户型使用续航不足需中途回充" onchange="selectCheckbox(this)"><span class="check-box">✓</span>大户型使用续航不足需中途回充</label>
+            </div>
+        </div>
+
+        <!-- ====== Q12 毛发缠绕 + Q12-1 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">12</span>日常使用是否出现滚刷毛发缠绕问题？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q12" value="经常出现，清理十分麻烦" onchange="selectRadio(this);toggleQ12Sub()"><span class="radio-circle"></span>经常出现，清理十分麻烦</label>
+                <label class="option-item"><input type="radio" name="q12" value="偶尔出现，影响较小" onchange="selectRadio(this);toggleQ12Sub()"><span class="radio-circle"></span>偶尔出现，影响较小</label>
+                <label class="option-item"><input type="radio" name="q12" value="从未出现此类问题" onchange="selectRadio(this);toggleQ12Sub()"><span class="radio-circle"></span>从未出现此类问题</label>
+            </div>
+            <div class="q-sub" id="q12_1_sub">
+                <div class="q-title">主要以哪种毛发为主？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="q12_1" value="宠物毛发" onchange="selectRadio(this)"><span class="radio-circle"></span>宠物毛发</label>
+                    <label class="option-item"><input type="radio" name="q12_1" value="人类长发" onchange="selectRadio(this)"><span class="radio-circle"></span>人类长发</label>
+                    <label class="option-item"><input type="radio" name="q12_1" value="各类混合毛发" onchange="selectRadio(this)"><span class="radio-circle"></span>各类混合毛发</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Q13 NPS ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">13</span>您愿意向亲友推荐本品牌扫地机器人吗？</div>
+            <div style="font-size:13px;color:#666;margin-bottom:10px;">0 分 = 绝不推荐  ·  10 分 = 极力推荐</div>
+            <div class="nps-wrap">
+                <div class="nps-row" id="npsRow">
+                    <div class="nps-btn" data-v="0" onclick="selectNPS(this)">0</div>
+                    <div class="nps-btn" data-v="1" onclick="selectNPS(this)">1</div>
+                    <div class="nps-btn" data-v="2" onclick="selectNPS(this)">2</div>
+                    <div class="nps-btn" data-v="3" onclick="selectNPS(this)">3</div>
+                    <div class="nps-btn" data-v="4" onclick="selectNPS(this)">4</div>
+                    <div class="nps-btn" data-v="5" onclick="selectNPS(this)">5</div>
+                    <div class="nps-btn" data-v="6" onclick="selectNPS(this)">6</div>
+                    <div class="nps-btn" data-v="7" onclick="selectNPS(this)">7</div>
+                    <div class="nps-btn" data-v="8" onclick="selectNPS(this)">8</div>
+                    <div class="nps-btn" data-v="9" onclick="selectNPS(this)">9</div>
+                    <div class="nps-btn" data-v="10" onclick="selectNPS(this)">10</div>
+                </div>
+                <input type="hidden" name="q13" id="npsValue">
+                <div class="nps-labels"><span>绝不推荐</span><span>极力推荐</span></div>
+            </div>
+        </div>
+
+        <!-- ====== Q14 低分原因 ====== -->
+        <div class="card" id="q14_card" style="display:none;">
+            <div class="q-title"><span class="q-num">14</span>不愿推荐的核心原因是？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q14" value="产品整体定价过高" onchange="selectRadio(this)"><span class="radio-circle"></span>产品整体定价过高</label>
+                <label class="option-item"><input type="radio" name="q14" value="机器故障率高，质量不稳定" onchange="selectRadio(this)"><span class="radio-circle"></span>机器故障率高，质量不稳定</label>
+                <label class="option-item"><input type="radio" name="q14" value="实际清洁效果达不到宣传预期" onchange="selectRadio(this)"><span class="radio-circle"></span>实际清洁效果达不到宣传预期</label>
+                <label class="option-item"><input type="radio" name="q14" value="品牌售后服务体验较差" onchange="selectRadio(this)"><span class="radio-circle"></span>品牌售后服务体验较差</label>
+            </div>
+        </div>
+
+        <!-- ====== Q15 复购意愿 + Q15-1 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">15</span>您下次更换清洁家电，是否继续选择本品牌？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q15" value="一定会优先选择" onchange="selectRadio(this);toggleQ15Sub()"><span class="radio-circle"></span>一定会优先选择</label>
+                <label class="option-item"><input type="radio" name="q15" value="大概率会选择" onchange="selectRadio(this);toggleQ15Sub()"><span class="radio-circle"></span>大概率会选择</label>
+                <label class="option-item"><input type="radio" name="q15" value="暂时不确定" onchange="selectRadio(this);toggleQ15Sub()"><span class="radio-circle"></span>暂时不确定</label>
+                <label class="option-item"><input type="radio" name="q15" value="明确不会再次选择" onchange="selectRadio(this);toggleQ15Sub()"><span class="radio-circle"></span>明确不会再次选择</label>
+            </div>
+            <div class="q-sub" id="q15_1_sub">
+                <div class="q-title">您更倾向于哪种选择？</div>
+                <div class="options">
+                    <label class="option-item"><input type="radio" name="q15_1" value="选择其他主流国产品牌" onchange="selectRadio(this)"><span class="radio-circle"></span>选择其他主流国产品牌</label>
+                    <label class="option-item"><input type="radio" name="q15_1" value="选择海外高端清洁品牌" onchange="selectRadio(this)"><span class="radio-circle"></span>选择海外高端清洁品牌</label>
+                    <label class="option-item"><input type="radio" name="q15_1" value="放弃扫地机器人，改用传统清洁方式" onchange="selectRadio(this)"><span class="radio-circle"></span>放弃扫地机器人，改用传统清洁方式</label>
+                    <label class="option-item"><input type="radio" name="q15_1" value="等待本品牌产品优化升级后再考虑" onchange="selectRadio(this)"><span class="radio-circle"></span>等待本品牌产品优化升级后再考虑</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Q16 售后满意度 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">16</span>您对本品牌整体售后服务满意度如何？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q16" value="非常满意" onchange="selectRadio(this)"><span class="radio-circle"></span>非常满意</label>
+                <label class="option-item"><input type="radio" name="q16" value="基本满意" onchange="selectRadio(this)"><span class="radio-circle"></span>基本满意</label>
+                <label class="option-item"><input type="radio" name="q16" value="一般无感" onchange="selectRadio(this)"><span class="radio-circle"></span>一般无感</label>
+                <label class="option-item"><input type="radio" name="q16" value="不满意" onchange="selectRadio(this)"><span class="radio-circle"></span>不满意</label>
+                <label class="option-item"><input type="radio" name="q16" value="从未接触过品牌售后" onchange="selectRadio(this)"><span class="radio-circle"></span>从未接触过品牌售后</label>
+            </div>
+        </div>
+
+        <!-- ====== Q17 升级需求(文本) ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">17</span>若预留 300 元自费升级预算，您最想优先优化机器哪一项配置？</div>
+            <textarea class="text-input" name="q17" placeholder="请简要描述您的想法..."></textarea>
+        </div>
+
+        <!-- ====== Q18 新增功能(文本) ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">18</span>您最希望下一代扫地机器人新增哪些实用功能？</div>
+            <textarea class="text-input" name="q18" placeholder="请简要描述您的想法..."></textarea>
+        </div>
+
+        <!-- ====== Q19 自动洗拖布 ====== -->
+        <div class="card">
+            <div class="q-title"><span class="q-num">19</span>您所购买的机型是否自带拖布自动清洁功能？</div>
+            <div class="options">
+                <label class="option-item"><input type="radio" name="q19" value="有此功能" onchange="selectRadio(this)"><span class="radio-circle"></span>有此功能</label>
+                <label class="option-item"><input type="radio" name="q19" value="无此功能" onchange="selectRadio(this)"><span class="radio-circle"></span>无此功能</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">提交问卷</button>
+    </form>
+
+    <!-- 提交成功 -->
+    <div class="success-msg" id="successMsg">
+        <div class="icon">✓</div>
+        <h2>提交成功！</h2>
+        <p>感谢您的宝贵反馈，我们将持续优化产品体验。</p>
+    </div>
+</div>
+
+<script>
+// ---- 单选样式 ----
+function selectRadio(el) {
+    const name = el.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+        inp.closest('.option-item')?.classList.remove('selected');
+    });
+    el.closest('.option-item')?.classList.add('selected');
+    updateProgress();
+}
+
+// ---- 多选样式 + 上限 ----
+function selectCheckbox(el, max) {
+    el.closest('.option-item')?.classList.toggle('selected');
+    if (max) {
+        const name = el.name;
+        const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+        const hint = document.getElementById('q9_hint');
+        if (checked.length > max) {
+            el.checked = false;
+            el.closest('.option-item')?.classList.remove('selected');
+            hint.textContent = `最多只能选 ${max} 项`;
+            hint.style.color = '#e74c3c';
+        } else {
+            hint.textContent = `已选 ${checked.length}/${max} 项`;
+            hint.style.color = '#999';
+        }
+    }
+    updateProgress();
+}
+
+// ---- NPS ----
+function selectNPS(el) {
+    document.querySelectorAll('.nps-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('npsValue').value = el.dataset.v;
+    // 显示/隐藏 Q14 低分原因
+    const val = parseInt(el.dataset.v);
+    const q14 = document.getElementById('q14_card');
+    if (val < 8) {
+        q14.style.display = 'block';
+        q14.style.animation = 'fadeIn 0.3s';
+    } else {
+        q14.style.display = 'none';
+        // 清空选择
+        document.querySelectorAll('input[name="q14"]').forEach(inp => { inp.checked = false; inp.closest('.option-item')?.classList.remove('selected'); });
+    }
+    updateProgress();
+}
+
+// ---- 逻辑显隐 ----
+function toggleQ12Sub() {
+    const val = document.querySelector('input[name="q12"]:checked');
+    const sub = document.getElementById('q12_1_sub');
+    if (val && val.value !== '从未出现此类问题') {
+        sub.classList.add('show');
+    } else {
+        sub.classList.remove('show');
+        document.querySelectorAll('input[name="q12_1"]').forEach(inp => { inp.checked = false; inp.closest('.option-item')?.classList.remove('selected'); });
+    }
+}
+
+function toggleQ15Sub() {
+    const val = document.querySelector('input[name="q15"]:checked');
+    const sub = document.getElementById('q15_1_sub');
+    if (val && val.value === '明确不会再次选择') {
+        sub.classList.add('show');
+    } else {
+        sub.classList.remove('show');
+        document.querySelectorAll('input[name="q15_1"]').forEach(inp => { inp.checked = false; inp.closest('.option-item')?.classList.remove('selected'); });
+    }
+}
+
+function toggleQ8Subs() {
+    const val = document.querySelector('input[name="q8"]:checked');
+    document.getElementById('q8_1_sub').classList.add('show');
+    document.getElementById('q8_2_sub').classList.add('show');
+}
+
+// 初始显示 Q4_1
+document.querySelector('input[name="q4"]') && (document.getElementById('q4_1_sub').classList.add('show'));
+
+// ---- 进度 ----
+function updateProgress() {
+    const total = 19;
+    let done = 0;
+    const checks = [
+        'q1','q2','q3','q4','q5','q6','q7','q8','q10','q12','q13','q15','q16','q19'
+    ];
+    checks.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if (checked && checked.value) done++;
+    });
+    // Q9: at least 1 checked
+    const q9checked = document.querySelectorAll('input[name="q9"]:checked').length;
+    if (q9checked > 0) done++;
+    // Q13: NPS checked via hidden
+    if (document.getElementById('npsValue').value) done++;
+    // Q11: at least 1
+    const q11checked = document.querySelectorAll('input[name="q11"]:checked').length;
+    if (q11checked > 0) done++;
+    // Text: any input
+    ['q17','q18'].forEach(name => {
+        const el = document.querySelector(`textarea[name="${name}"]`);
+        if (el && el.value.trim()) done++;
+    });
+    // Q14 conditional
+    const nps = parseInt(document.getElementById('npsValue').value);
+    if (!isNaN(nps) && nps < 8) {
+        const q14c = document.querySelector('input[name="q14"]:checked');
+        if (q14c) done++;
+    } else if (!isNaN(nps)) { total--; }
+    // Q12_1 conditional
+    const q12v = document.querySelector('input[name="q12"]:checked');
+    if (q12v && q12v.value !== '从未出现此类问题') {
+        const q12_1c = document.querySelector('input[name="q12_1"]:checked');
+        if (q12_1c) done++;
+    } else if (q12v) { total--; }
+    // Q15_1 conditional
+    const q15v = document.querySelector('input[name="q15"]:checked');
+    if (q15v && q15v.value === '明确不会再次选择') {
+        const q15_1c = document.querySelector('input[name="q15_1"]:checked');
+        if (q15_1c) done++;
+    } else if (q15v) { total--; }
+    // Q4_1
+    const q4_1c = document.querySelector('input[name="q4_1"]:checked');
+    if (q4_1c) done++;
+    // Q8_1, Q8_2
+    const q8_1c = document.querySelector('input[name="q8_1"]:checked');
+    if (q8_1c) done++;
+    const q8_2c = document.querySelector('input[name="q8_2"]:checked');
+    if (q8_2c) done++;
+
+    const pct = Math.min(100, Math.round((done / Math.max(total, 1)) * 100));
+    document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ---- 提交 ----
+function submitForm(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '提交中...';
+
+    const form = document.getElementById('surveyForm');
+    const formData = new FormData(form);
+
+    fetch('/submit', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                form.style.display = 'none';
+                document.getElementById('successMsg').style.display = 'block';
+            } else {
+                alert('提交失败：' + data.msg);
+                btn.disabled = false;
+                btn.textContent = '提交问卷';
+            }
+        })
+        .catch(err => {
+            alert('网络错误，请重试');
+            btn.disabled = false;
+            btn.textContent = '提交问卷';
+        });
+    return false;
+}
+
+// animate
+const style = document.createElement('style');
+style.textContent = `@keyframes fadeIn { from { opacity:0;transform:translateY(-8px); } to { opacity:1;transform:translateY(0); } }`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
